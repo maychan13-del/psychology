@@ -2,6 +2,8 @@
 // To update the site, edit content.json only, then: node build.mjs && node check.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 const { updated, groups, courses, archive } = JSON.parse(readFileSync(new URL('./content.json', import.meta.url), 'utf8'));
+// Address of the Google Apps Script (sync/Code.gs) that shares the watched list between family phones. Empty = no sync.
+const SYNC_URL = process.env.SYNC_URL ?? '';
 const zhDate = d => { const [y, m, k] = d.split('-').map(Number); return `${y}年${m}月${k}日`; };
 const wan = n => !n || n < 10000 ? '' : `${Math.floor(n / 10000).toLocaleString('en-US')}萬次睇過`;
 
@@ -119,6 +121,7 @@ h1{font-size:clamp(2.3rem,12vw,3.6rem);line-height:1.1}
 .new{justify-self:start;background:var(--red);color:#fff!important;font-weight:900;border-radius:6px;padding:.05rem .55rem}.new[hidden]{display:none}
 .vw.done,.wh,.arch:not(.done){display:none}
 [data-view=watched] .vw,[data-view=watched] .nw,[data-view=watched] .top,[data-view=watched] #tv,[data-view=watched] #courses,[data-view=watched] footer{display:none}[data-view=watched] .wh{display:grid;gap:.9rem;max-width:34rem}[data-view=watched] .vw.done{display:flex}
+.sy{margin-top:.9rem;font-weight:700;background:var(--soft);border-radius:10px;padding:.5rem .9rem;justify-self:start;width:fit-content;max-width:100%}.sy[hidden]{display:none}
 .two{display:grid;gap:.7rem;margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.nw p+p{margin-top:.3rem}
 .toast{position:fixed;inset:auto 0 4.3rem;margin:auto;width:min(94vw,32rem);background:var(--ink);color:#fff;border:3px solid var(--y);border-radius:16px;padding:.7rem .7rem .7rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;z-index:6;font-weight:700}.toast[hidden]{display:none}
 .toast button{font:inherit;font-weight:900;background:var(--y);color:var(--ink);border:0;border-radius:10px;min-height:3rem;padding:0 1.2rem;cursor:pointer;flex:none}
@@ -136,6 +139,7 @@ h1{font-size:clamp(2.3rem,12vw,3.6rem);line-height:1.1}
 <div class="two"><a class="btn" href="#watched">${icon.tick}<span>睇過嘅片（<span data-n>0</span>條）</span></a><a class="btn" href="#tv">點樣喺電視睇</a></div></div>
 <div class="wh"><h2>睇過嘅片</h2><p id="none">暫時未有。睇完片，撳片下面嘅「睇過」，就會喺呢度搵返。</p><p id="some">想放返第一版，就撳片下面嘅「放返第一版」。</p>
 <a class="btn main" href="#video">返去第一版</a></div>
+<p class="sy" id="sy" role="status" hidden></p>
 <p id="alldone" class="nw" hidden>全部睇晒喇！新片會陸續加入。</p>
 <section class="grp"><h3>由呢條開始睇</h3>${card(first, 'big')}</section>
 ${freshHtml}${videoHtml}${archiveHtml}
@@ -202,15 +206,43 @@ const draw=()=>{
   document.getElementById('none').hidden=n>0;document.getElementById('some').hidden=n===0;
   document.getElementById('alldone').hidden=cards.some(c=>!c.matches('.done,.arch'));
 };
-const setDone=(id,on)=>{done=done.filter(x=>x!==id);if(on)done.push(id);store.set('psy-done',JSON.stringify(done));draw()};
+const keepDone=()=>{store.set('psy-done',JSON.stringify(done));draw()};
+const setDone=(id,on)=>{done=done.filter(x=>x!==id);if(on)done.push(id);keepDone();if(fam){wait[id]=on?1:0;store.set('psy-wait',JSON.stringify(wait));sync()}};
+/* Family link: #f=KEY turns on sharing of the watched list. The key is not in this page; the ordinary link never syncs. */
+const SYNC=${JSON.stringify(SYNC_URL)};
+const hash=()=>{const p=location.hash.slice(1).split('&'),f=p.find(x=>x.startsWith('f='));return{key:f&&/^f=[\\w-]{12,64}$/.test(f)?f.slice(2):'',to:p.find(x=>x&&!x.startsWith('f='))||''}};
+const linkKey=hash().key;if(linkKey)store.set('psy-fam',linkKey);
+const fam=SYNC?linkKey||store.get('psy-fam')||'':'';
+const sy=document.getElementById('sy'),tell=t=>{sy.textContent=t;sy.hidden=!t};
+let wait={},busy=false,again=false,retry;try{wait=JSON.parse(store.get('psy-wait'))||{}}catch{}
+const sync=async()=>{
+  if(!fam)return;if(busy){again=true;return}
+  busy=true;clearTimeout(retry);const sent={...wait};
+  try{
+    const res=await fetch(SYNC,{method:'POST',body:JSON.stringify({k:fam,set:sent}),keepalive:true,signal:AbortSignal.timeout?.(20000)}),j=await res.json();
+    if(!j.ok)throw new Error(j.why);
+    for(const id in sent)if(wait[id]===sent[id])delete wait[id];
+    store.set('psy-wait',JSON.stringify(wait));store.set('psy-joined',fam);
+    const all=new Set(j.done);for(const id in wait)wait[id]?all.add(id):all.delete(id);
+    done=[...all];keepDone();tell('「睇過」已同屋企人同步');
+  }catch(e){
+    const bad=e.message==='key';tell(bad?'呢條屋企人專用 link 用唔到，暫時只記喺呢部手機':'暫時同步唔到，會自動再試');
+    if(!bad)retry=setTimeout(sync,30000);
+  }
+  busy=false;if(again){again=false;sync()}
+};
 const say=(id,on)=>{last=[id,!on];toast.firstElementChild.textContent=on?'已收起，放入「睇過」':'已放返第一版';toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,8000)};
 cards.forEach(c=>{const id=c.dataset.id;
   c.querySelector('.v').addEventListener('click',()=>{if(!opened.includes(id)){opened.push(id);store.set('psy-seen',JSON.stringify(opened))}draw()});
   c.querySelector('.tick').addEventListener('click',()=>{const on=!done.includes(id);setDone(id,on);say(id,on)})});
 document.getElementById('undo').addEventListener('click',()=>{if(last)setDone(...last);toast.hidden=true});
-const route=()=>{const w=location.hash==='#watched';w?root.dataset.view='watched':delete root.dataset.view;draw();
-  if(w)scrollTo(0,0);else if(location.hash.length>1)document.getElementById(location.hash.slice(1))?.scrollIntoView()};
-addEventListener('hashchange',route);if(location.hash==='#watched')route();else draw();
+const route=()=>{const{to}=hash(),w=to==='watched';w?root.dataset.view='watched':delete root.dataset.view;draw();
+  if(w)scrollTo(0,0);else if(to)document.getElementById(to)?.scrollIntoView()};
+/* Keep the key in the address while moving around, so adding the page to the Home Screen keeps it too. */
+if(linkKey)document.querySelectorAll('a[href^="#"]').forEach(a=>{a.href='#f='+linkKey+'&'+a.hash.slice(1);a.addEventListener('click',()=>{if(a.hash===location.hash)route()})});
+addEventListener('hashchange',()=>{const k=hash().key;k&&k!==linkKey?location.reload():route()});if(hash().to==='watched'||(linkKey&&hash().to))route();else draw();
+if(fam){if(store.get('psy-joined')!==fam)done.forEach(id=>wait[id]??=1);sync();
+  addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}
 document.querySelectorAll('.new').forEach(e=>e.hidden=Date.now()-Date.parse(e.dataset.up+'T00:00:00+08:00')>30*864e5);
 const now=Date.now();
 document.querySelectorAll('.st[data-open]').forEach(s=>{if(now>=Date.parse(s.dataset.end)){s.textContent='呢期應該已截止，打電話問下一期';s.classList.add('off')}else if(now>=Date.parse(s.dataset.open))s.textContent=s.dataset.now});

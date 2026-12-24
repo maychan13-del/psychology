@@ -14,7 +14,11 @@ https://maychan13-del.github.io/psychology/
 - `added`：加入網站嘅日期。
 - 要拎走一條片，就將佢由 `groups` 搬去 `archive`，唔好直接刪。咁樣睇過嘅人仲搵得返。YouTube 已經冇咗嘅片，先至只留 id 喺 `dead`。
 
-「睇過」記錄存喺每個人自己部手機（localStorage `psy-done`），唔會上載。
+## 「睇過」同步
+
+- 普通 link：記錄只存喺自己部手機（localStorage `psy-done`），唔會上載。
+- 專用 link（網址尾有 `#f=密碼`）：記錄會經 `sync/Code.gs` 寫入擁有者自己嘅 Google Sheet，只有影片編號同有冇睇過。密碼淨係放喺嗰個 Sheet，**唔可以寫入呢個 repo**。
+- `build.mjs` 入面嘅 `SYNC_URL` 係 Google Apps Script 網址，平時更新唔好郁佢。留空就係未開同步。
 
 ## 內容規則
 

@@ -28,6 +28,9 @@ for (const c of d.courses) {
 }
 need(!/阿媽|媽媽|護士|退休|碼頭圍|69 ?歲/.test(html + read('./content.json')), 'personal background found');
 need(html.includes('name="robots" content="noindex"'), 'noindex is missing');
+const sync = html.match(/const SYNC="([^"]*)"/)?.[1];
+need(sync === '' || /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(sync ?? 'none'), 'sync address is wrong: rebuild without SYNC_URL set');
+need(!/#f=[\w-]{12,}/.test(html + read('./content.json') + read('./README.md') + read('./sync/Code.gs')), 'the family key must never be in this public repository');
 need(html.length > 20000 && html.trim().endsWith('</html>'), 'page looks broken');
 
 try { // compare with what is live now
