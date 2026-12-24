@@ -55,108 +55,143 @@ h1{font-size:clamp(2.3rem,12vw,3.6rem);line-height:1.1}
 
 <style>
 .vs{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))}
-.v{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:.8rem;align-items:center;padding:.6rem;border:2px solid var(--line);border-radius:16px;text-decoration:none;background:var(--w)}
+.vw{border:2px solid var(--line);border-radius:16px;background:var(--w);overflow:hidden;display:flex;flex-direction:column}
+.v{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:.8rem;align-items:center;padding:.6rem;text-decoration:none;flex:1}
+.tick{font:inherit;font-weight:700;font-size:1.1rem;color:var(--ink);background:var(--soft);border:0;border-top:2px solid var(--line);min-height:3.3rem;display:flex;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;width:100%}.tick[hidden]{display:none}
+.tick svg{width:1.7rem;height:1.7rem;fill:var(--w);stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.tick path{fill:none;opacity:0}.done .tick path{opacity:1}.done .tick rect{fill:var(--y)}
+.op .tick{background:var(--y)}.tick:active{background:var(--ink);color:#fff}
+.new{justify-self:start;background:var(--red);color:#fff!important;font-weight:900;border-radius:6px;padding:.05rem .55rem}.new[hidden]{display:none}
+.vw.done,.wh,.arch:not(.done){display:none}
+[data-view=watched] .vw,[data-view=watched] .nw,[data-view=watched] .top,[data-view=watched] #tv,[data-view=watched] #courses,[data-view=watched] footer{display:none}[data-view=watched] .wh{display:grid;gap:.9rem;max-width:34rem}[data-view=watched] .vw.done{display:flex}
+.two{display:grid;gap:.7rem;margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.nw p+p{margin-top:.3rem}
+.toast{position:fixed;inset:auto 0 4.3rem;margin:auto;width:min(94vw,32rem);background:var(--ink);color:#fff;border:3px solid var(--y);border-radius:16px;padding:.7rem .7rem .7rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;z-index:6;font-weight:700}.toast[hidden]{display:none}
+.toast button{font:inherit;font-weight:900;background:var(--y);color:var(--ink);border:0;border-radius:10px;min-height:3rem;padding:0 1.2rem;cursor:pointer;flex:none}
 .v:active{background:var(--y)}
 .th{position:relative;display:block;aspect-ratio:16/11;background:var(--ink);border-radius:10px;overflow:hidden}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pl{position:absolute;inset:0;margin:auto;width:2.7rem;height:2.7rem}.pl circle{fill:var(--red);stroke:#fff;stroke-width:3}.pl path{fill:#fff}
-.tx{display:grid;gap:.15rem}.tx b{font-size:1.15rem;line-height:1.35}.tx span{font-size:.9rem;line-height:1.4}.tx .seen{justify-self:start;background:var(--ink);color:#fff;border-radius:6px;padding:.1rem .5rem;font-weight:700}
-.tx .seen[hidden]{display:none}
-.big{grid-template-columns:1fr;background:var(--y);border-color:var(--y);padding:.9rem;margin-top:1rem;max-width:34rem}.big .th{aspect-ratio:16/8}.big .pl{width:4.6rem;height:4.6rem}.big b{font-size:1.45rem}.big .tx span{font-size:1rem}
+.tx{display:grid;gap:.15rem}.tx b{font-size:1.15rem;line-height:1.35}.tx span{font-size:.9rem;line-height:1.4}.big{background:var(--y);border-color:var(--y);max-width:34rem}.big .v{grid-template-columns:1fr;padding:.9rem}.big .th{aspect-ratio:16/8}.big .pl{width:4.6rem;height:4.6rem}.big b{font-size:1.45rem}.big .tx span{font-size:1rem}.big .tick{background:var(--w)}.big.op .tick{background:var(--w)}
 .grp{margin-top:2.1rem}.grp h3{margin-bottom:.7rem;font-size:1.45rem}.note{margin:-.3rem 0 .7rem}
 .ch{display:grid;gap:.7rem;margin-top:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 </style>
 <main>
 <section class="band" id="video"><div class="in">
-<h2>免費影片</h2><p>最近更新：2026年12月24日</p><p>撳一下就會去 YouTube 播。由呢條開始睇：</p>
-
-<a class="v big" data-id="rpC6-FzEOHs" href="https://www.youtube.com/watch?v=rpC6-FzEOHs" target="_blank" rel="noopener">
+<div class="nw"><h2>免費影片</h2><p>最近更新：2026年12月24日</p><p>撳一下就會去 YouTube 播。睇完撳「睇過」，條片就會收起。</p>
+<div class="two"><a class="btn" href="#watched"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.4 14.6 8-8.4-1.8-1.7-6.2 6.5-3-3-1.8 1.8z"/></svg><span>睇過嘅片（<span data-n>0</span>條）</span></a><a class="btn" href="#tv">點樣喺電視睇</a></div></div>
+<div class="wh"><h2>睇過嘅片</h2><p id="none">暫時未有。睇完片，撳片下面嘅「睇過」，就會喺呢度搵返。</p><p id="some">想放返第一版，就撳片下面嘅「放返第一版」。</p>
+<a class="btn main" href="#video">返去第一版</a></div>
+<p id="alldone" class="nw" hidden>全部睇晒喇！新片會陸續加入。</p>
+<section class="grp"><h3>由呢條開始睇</h3>
+<div class="vw big" data-id="rpC6-FzEOHs"><a class="v" href="https://www.youtube.com/watch?v=rpC6-FzEOHs" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/rpC6-FzEOHs/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>心理學係讀啲咩？</b><span>樹洞香港</span><span class="m">13分鐘・5萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="btn" style="margin-top:1rem;max-width:34rem" href="#tv">想喺電視睇？撳呢度</a>
+<span class="tx"><span class="new" data-up="2021-03-06" hidden>New</span><b>心理學係讀啲咩？</b><span>樹洞香港</span><span>13分鐘・5萬次睇過</span><span>2021年3月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></section>
 
 <section class="grp"><h3>入門：心理學係咩</h3>
 <div class="vs">
-<a class="v" data-id="voUe6mOoqq0" href="https://www.youtube.com/watch?v=voUe6mOoqq0" target="_blank" rel="noopener">
+<div class="vw " data-id="voUe6mOoqq0"><a class="v" href="https://www.youtube.com/watch?v=voUe6mOoqq0" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/voUe6mOoqq0/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>原來冇「心理醫生」呢個職業？</b><span>精神科醫生同臨床心理學家對談</span><span class="m"></span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="651J94OKoeE" href="https://www.youtube.com/watch?v=651J94OKoeE" target="_blank" rel="noopener">
+<span class="tx"><span class="new" data-up="2023-04-07" hidden>New</span><b>原來冇「心理醫生」呢個職業？</b><span>精神科醫生同臨床心理學家對談</span><span></span><span>2023年4月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="651J94OKoeE"><a class="v" href="https://www.youtube.com/watch?v=651J94OKoeE" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/651J94OKoeE/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>「潛意識」係咩？榮格入門</b><span>樹洞香港</span><span class="m">16分鐘・9萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="eKNQE468-Bw" href="https://www.youtube.com/watch?v=eKNQE468-Bw" target="_blank" rel="noopener">
+<span class="tx"><b>「潛意識」係咩？榮格入門</b><span>樹洞香港</span><span>16分鐘・9萬次睇過</span><span>約2022年上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="eKNQE468-Bw"><a class="v" href="https://www.youtube.com/watch?v=eKNQE468-Bw" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/eKNQE468-Bw/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>記憶點樣先入到腦？</b><span>樹洞香港</span><span class="m">20分鐘・3萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="3w9rpSuw7DM" href="https://www.youtube.com/watch?v=3w9rpSuw7DM" target="_blank" rel="noopener">
+<span class="tx"><b>記憶點樣先入到腦？</b><span>樹洞香港</span><span>20分鐘・3萬次睇過</span><span>約2026年6月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="3w9rpSuw7DM"><a class="v" href="https://www.youtube.com/watch?v=3w9rpSuw7DM" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/3w9rpSuw7DM/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>建立心理健康嘅三個方面</b><span>樹洞香港</span><span class="m">10分鐘・4萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
+<span class="tx"><b>建立心理健康嘅三個方面</b><span>樹洞香港</span><span>10分鐘・4萬次睇過</span><span>約2022年上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
 <section class="grp"><h3>認識情緒</h3>
 <div class="vs">
-<a class="v" data-id="hou8az2qJuI" href="https://www.youtube.com/watch?v=hou8az2qJuI" target="_blank" rel="noopener">
+<div class="vw " data-id="hou8az2qJuI"><a class="v" href="https://www.youtube.com/watch?v=hou8az2qJuI" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/hou8az2qJuI/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>焦慮同抑鬱有咩分別？</b><span>臨床心理學家張傳義・醫聊健康事</span><span class="m">22分鐘・5萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="ykAEuVgw5WI" href="https://www.youtube.com/watch?v=ykAEuVgw5WI" target="_blank" rel="noopener">
+<span class="tx"><b>焦慮同抑鬱有咩分別？</b><span>臨床心理學家張傳義・醫聊健康事</span><span>22分鐘・5萬次睇過</span><span>約2026年1月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="ykAEuVgw5WI"><a class="v" href="https://www.youtube.com/watch?v=ykAEuVgw5WI" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/ykAEuVgw5WI/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>眼淚係最強大嘅語言？</b><span>樹洞香港</span><span class="m">22分鐘・5萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="xBTRB8K1zyo" href="https://www.youtube.com/watch?v=xBTRB8K1zyo" target="_blank" rel="noopener">
+<span class="tx"><b>眼淚係最強大嘅語言？</b><span>樹洞香港</span><span>22分鐘・5萬次睇過</span><span>約2026年11月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="xBTRB8K1zyo"><a class="v" href="https://www.youtube.com/watch?v=xBTRB8K1zyo" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/xBTRB8K1zyo/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>點樣舒緩情緒</b><span>余德淳博士講座</span><span class="m">55分鐘・6萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="7riNRChu2Q8" href="https://www.youtube.com/watch?v=7riNRChu2Q8" target="_blank" rel="noopener">
+<span class="tx"><b>點樣舒緩情緒</b><span>余德淳博士講座</span><span>55分鐘・6萬次睇過</span><span>約2024年上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="7riNRChu2Q8"><a class="v" href="https://www.youtube.com/watch?v=7riNRChu2Q8" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/7riNRChu2Q8/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>瞓前靜觀錄音，放鬆身心</b><span>樹洞香港</span><span class="m">16分鐘・6萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
+<span class="tx"><b>瞓前靜觀錄音，放鬆身心</b><span>樹洞香港</span><span>16分鐘・6萬次睇過</span><span>約2019年上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
 <section class="grp"><h3>人與人之間</h3>
 <div class="vs">
-<a class="v" data-id="3dXnCjXsrvs" href="https://www.youtube.com/watch?v=3dXnCjXsrvs" target="_blank" rel="noopener">
+<div class="vw " data-id="3dXnCjXsrvs"><a class="v" href="https://www.youtube.com/watch?v=3dXnCjXsrvs" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/3dXnCjXsrvs/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>傾心診所：愛的語言</b><span>香港電台</span><span class="m">26分鐘・6萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="7mE7Bno_W-E" href="https://www.youtube.com/watch?v=7mE7Bno_W-E" target="_blank" rel="noopener">
+<span class="tx"><span class="new" data-up="2026-12-02" hidden>New</span><b>傾心診所：愛的語言</b><span>香港電台</span><span>26分鐘・6萬次睇過</span><span>約2026年12月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="7mE7Bno_W-E"><a class="v" href="https://www.youtube.com/watch?v=7mE7Bno_W-E" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/7mE7Bno_W-E/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>傾心診所：陪著你走</b><span>香港電台</span><span class="m">26分鐘・8萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="rnsvW13gsXc" href="https://www.youtube.com/watch?v=rnsvW13gsXc" target="_blank" rel="noopener">
+<span class="tx"><span class="new" data-up="2026-12-08" hidden>New</span><b>傾心診所：陪著你走</b><span>香港電台</span><span>26分鐘・8萬次睇過</span><span>約2026年12月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="rnsvW13gsXc"><a class="v" href="https://www.youtube.com/watch?v=rnsvW13gsXc" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/rnsvW13gsXc/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>人越老越固執？</b><span>臨床心理學家鄒凱詩・健康旦</span><span class="m">14分鐘・8萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="4aUcSOLK7sI" href="https://www.youtube.com/watch?v=4aUcSOLK7sI" target="_blank" rel="noopener">
+<span class="tx"><b>人越老越固執？</b><span>臨床心理學家鄒凱詩・健康旦</span><span>14分鐘・8萬次睇過</span><span>約2026年10月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="4aUcSOLK7sI"><a class="v" href="https://www.youtube.com/watch?v=4aUcSOLK7sI" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/4aUcSOLK7sI/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>睇人唔好忽略呢5點</b><span>樹洞香港</span><span class="m">15分鐘・8萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
+<span class="tx"><span class="new" data-up="2026-12-19" hidden>New</span><b>睇人唔好忽略呢5點</b><span>樹洞香港</span><span>15分鐘・8萬次睇過</span><span>約2026年12月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
 <section class="grp"><h3>人生下半場</h3>
 <div class="vs">
-<a class="v" data-id="cQCmygyShd0" href="https://www.youtube.com/watch?v=cQCmygyShd0" target="_blank" rel="noopener">
+<div class="vw " data-id="cQCmygyShd0"><a class="v" href="https://www.youtube.com/watch?v=cQCmygyShd0" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/cQCmygyShd0/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>點樣過得更自在？7個智慧</b><span>8分鐘一本書</span><span class="m">15分鐘・16萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="aGHuitUim8o" href="https://www.youtube.com/watch?v=aGHuitUim8o" target="_blank" rel="noopener">
+<span class="tx"><b>點樣過得更自在？7個智慧</b><span>8分鐘一本書</span><span>15分鐘・16萬次睇過</span><span>約2026年8月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="aGHuitUim8o"><a class="v" href="https://www.youtube.com/watch?v=aGHuitUim8o" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/aGHuitUim8o/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>哈佛75年研究：最幸福嘅人做啱咩？</b><span>8分鐘一本書</span><span class="m">12分鐘・3萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="kpbwda_Ww_g" href="https://www.youtube.com/watch?v=kpbwda_Ww_g" target="_blank" rel="noopener">
+<span class="tx"><b>哈佛75年研究：最幸福嘅人做啱咩？</b><span>8分鐘一本書</span><span>12分鐘・3萬次睇過</span><span>約2026年8月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="kpbwda_Ww_g"><a class="v" href="https://www.youtube.com/watch?v=kpbwda_Ww_g" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/kpbwda_Ww_g/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>正向心理學：保持好心情</b><span>HKU SPACE 專題講座</span><span class="m">1小時3分鐘・1萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
+<span class="tx"><b>正向心理學：保持好心情</b><span>HKU SPACE 專題講座</span><span>1小時3分鐘・1萬次睇過</span><span>約2020年上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
 <section class="grp"><h3>廣東話聽書</h3><p class="note">說書頻道講書嘅重點，當故事聽就好。</p>
 <div class="vs">
-<a class="v" data-id="5zJiJY-euRE" href="https://www.youtube.com/watch?v=5zJiJY-euRE" target="_blank" rel="noopener">
+<div class="vw " data-id="5zJiJY-euRE"><a class="v" href="https://www.youtube.com/watch?v=5zJiJY-euRE" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/5zJiJY-euRE/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>《蛤蟆先生去看心理醫生》</b><span>暢銷書精讀班</span><span class="m">26分鐘・11萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="WqrWK50JcSU" href="https://www.youtube.com/watch?v=WqrWK50JcSU" target="_blank" rel="noopener">
+<span class="tx"><b>《蛤蟆先生去看心理醫生》</b><span>暢銷書精讀班</span><span>26分鐘・11萬次睇過</span><span>約2026年11月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="WqrWK50JcSU"><a class="v" href="https://www.youtube.com/watch?v=WqrWK50JcSU" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/WqrWK50JcSU/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>《人性的弱點》</b><span>暢銷書精讀班</span><span class="m">20分鐘・89萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="swKU0MCtE0Y" href="https://www.youtube.com/watch?v=swKU0MCtE0Y" target="_blank" rel="noopener">
+<span class="tx"><b>《人性的弱點》</b><span>暢銷書精讀班</span><span>20分鐘・89萬次睇過</span><span>約2026年10月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="swKU0MCtE0Y"><a class="v" href="https://www.youtube.com/watch?v=swKU0MCtE0Y" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/swKU0MCtE0Y/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>《金錢心理學》</b><span>暢銷書精讀班</span><span class="m">21分鐘・9萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="GUCQyN6DjaA" href="https://www.youtube.com/watch?v=GUCQyN6DjaA" target="_blank" rel="noopener">
+<span class="tx"><b>《金錢心理學》</b><span>暢銷書精讀班</span><span>21分鐘・9萬次睇過</span><span>約2026年9月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="GUCQyN6DjaA"><a class="v" href="https://www.youtube.com/watch?v=GUCQyN6DjaA" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/GUCQyN6DjaA/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>《潛意識正在控制你的行為》</b><span>好書拆解局</span><span class="m">27分鐘・3萬次睇過</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="gY9QTzJe0nI" href="https://www.youtube.com/watch?v=gY9QTzJe0nI" target="_blank" rel="noopener">
+<span class="tx"><b>《潛意識正在控制你的行為》</b><span>好書拆解局</span><span>27分鐘・3萬次睇過</span><span>約2026年10月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="gY9QTzJe0nI"><a class="v" href="https://www.youtube.com/watch?v=gY9QTzJe0nI" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/gY9QTzJe0nI/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>《理解人性》阿德勒</b><span>粵讀時光</span><span class="m">50分鐘・6萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
+<span class="tx"><b>《理解人性》阿德勒</b><span>粵讀時光</span><span>50分鐘・6萬次睇過</span><span>約2026年11月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
 <section class="grp"><h3>英文出名頻道</h3><p class="note">講得快嘅話，可以喺 YouTube 開字幕（CC）。</p>
 <div class="vs">
-<a class="v" data-id="WuyPuH9ojCE" href="https://www.youtube.com/watch?v=WuyPuH9ojCE" target="_blank" rel="noopener">
+<div class="vw " data-id="WuyPuH9ojCE"><a class="v" href="https://www.youtube.com/watch?v=WuyPuH9ojCE" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/WuyPuH9ojCE/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>How stress affects your brain</b><span>TED-Ed・壓力點影響個腦，有動畫</span><span class="m">4分鐘</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="8KkKuTCFvzI" href="https://www.youtube.com/watch?v=8KkKuTCFvzI" target="_blank" rel="noopener">
+<span class="tx"><span class="new" data-up="2015-11-10" hidden>New</span><b>How stress affects your brain</b><span>TED-Ed・壓力點影響個腦，有動畫</span><span>4分鐘</span><span>2015年11月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="8KkKuTCFvzI"><a class="v" href="https://www.youtube.com/watch?v=8KkKuTCFvzI" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/8KkKuTCFvzI/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>What makes a good life?</b><span>TED・精神科醫生講75年幸福研究</span><span class="m">13分鐘</span><span class="seen" hidden>睇過</span></span></a>
-<a class="v" data-id="vo4pMVb0R6M" href="https://www.youtube.com/watch?v=vo4pMVb0R6M" target="_blank" rel="noopener">
+<span class="tx"><span class="new" data-up="2016-01-26" hidden>New</span><b>What makes a good life?</b><span>TED・精神科醫生講75年幸福研究</span><span>13分鐘</span><span>2016年1月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>
+<div class="vw " data-id="vo4pMVb0R6M"><a class="v" href="https://www.youtube.com/watch?v=vo4pMVb0R6M" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/vo4pMVb0R6M/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg></span>
-<span class="tx"><b>Intro to Psychology</b><span>CrashCourse・全套40集嘅第1集</span><span class="m">11分鐘・1,800萬次睇過</span><span class="seen" hidden>睇過</span></span></a></div></section>
-<section class="grp"><h3>想繼續睇或者淨係聽</h3><div class="ch">
+<span class="tx"><span class="new" data-up="2014-02-04" hidden>New</span><b>Intro to Psychology</b><span>CrashCourse・全套40集嘅第1集</span><span>11分鐘・1,800萬次睇過</span><span>2014年2月上載</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div></div></section>
+<section class="grp nw"><h3>想繼續睇或者淨係聽</h3><div class="ch">
 <a class="btn " href="https://www.youtube.com/playlist?list=PLNSENJvwfwVLeDcEPmXmkbPdDbZYeOMbg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v10h10v-4h2v6H5zM13 4h7v7h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H13z"/></svg><span>「五分鐘心理學」全部影片</span></a>
 <a class="btn " href="https://www.youtube.com/@TreeholeHK" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v10h10v-4h2v6H5zM13 4h7v7h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H13z"/></svg><span>樹洞香港 YouTube 頻道</span></a>
 <a class="btn " href="https://www.youtube.com/@8minbook" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v10h10v-4h2v6H5zM13 4h7v7h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H13z"/></svg><span>「8分鐘一本書」頻道</span></a>
@@ -207,12 +242,13 @@ dt{font-weight:700}dd strong{font-size:1.5rem;line-height:1.1;color:var(--red)}
 
 <style>
 footer{background:var(--y)}footer p+p{margin-top:.6rem}
-.bar{position:fixed;inset:auto 0 0;background:var(--ink);display:grid;grid-template-columns:repeat(3,1fr);z-index:5}
+.bar{position:fixed;inset:auto 0 0;background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);z-index:5}
 .bar a{display:grid;place-items:center;min-height:4rem;color:#fff;font-weight:700;font-size:min(1.05rem,4.9vw);text-decoration:none;border-left:1px solid #5b4569;text-align:center;line-height:1.25}
 .bar a:first-child{border:0}.bar a:active{background:var(--red)}
 </style>
 <footer class="band"><div class="in"><p><b>課程資料喺2026年12月24日核對。</b>報名前打電話問多一次日期、價錢同名額。</p><p>影片同圖片屬於各頻道所有。睇過次數係大約數字。</p></div></footer>
-<nav class="bar" aria-label="快速選單"><a href="#video">影片</a><a href="#tv">睇電視</a><a href="#courses">課程</a></nav>
+<nav class="bar" aria-label="快速選單"><a href="#video">影片</a><a href="#tv">睇電視</a><a href="#courses">課程</a><a href="#watched"><span>睇過<br><span data-n>0</span>條</span></a></nav>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="undo">還原</button></div>
 
 <script>{
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -220,9 +256,29 @@ const root=document.documentElement,size=document.getElementById('size');
 const setSize=on=>{on?root.dataset.size='2':delete root.dataset.size;size.textContent=on?'字體縮返細':'字體放大';size.setAttribute('aria-pressed',on)};
 setSize(store.get('psy-size')==='2');
 size.addEventListener('click',()=>{const on=root.dataset.size!=='2';setSize(on);store.set('psy-size',on?'2':'1')});
-let seen=[];try{seen=JSON.parse(store.get('psy-seen'))||[]}catch{}
-const mark=a=>a.querySelector('.seen').hidden=!seen.includes(a.dataset.id);
-document.querySelectorAll('.v').forEach(a=>{mark(a);a.addEventListener('click',()=>{if(!seen.includes(a.dataset.id)){seen.push(a.dataset.id);store.set('psy-seen',JSON.stringify(seen))}mark(a)})});
+const list=k=>{try{return JSON.parse(store.get(k))||[]}catch{return[]}};
+let opened=list('psy-seen'),done=list('psy-done'),last=null,timer;
+const cards=[...document.querySelectorAll('.vw')],toast=document.getElementById('toast');
+const draw=()=>{
+  const watched=root.dataset.view==='watched';
+  cards.forEach(c=>{const on=done.includes(c.dataset.id);c.classList.toggle('done',on);c.classList.toggle('op',!on&&opened.includes(c.dataset.id));
+    const b=c.querySelector('.tick');b.hidden=false;b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'放返第一版':'睇過'});
+  document.querySelectorAll('.grp').forEach(g=>{const own=[...g.querySelectorAll('.vw')];if(own.length)g.hidden=!own.some(c=>watched?c.classList.contains('done'):!c.matches('.done,.arch'))});
+  const n=cards.filter(c=>c.classList.contains('done')).length;
+  document.querySelectorAll('[data-n]').forEach(e=>e.textContent=n);
+  document.getElementById('none').hidden=n>0;document.getElementById('some').hidden=n===0;
+  document.getElementById('alldone').hidden=cards.some(c=>!c.matches('.done,.arch'));
+};
+const setDone=(id,on)=>{done=done.filter(x=>x!==id);if(on)done.push(id);store.set('psy-done',JSON.stringify(done));draw()};
+const say=(id,on)=>{last=[id,!on];toast.firstElementChild.textContent=on?'已收起，放入「睇過」':'已放返第一版';toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,8000)};
+cards.forEach(c=>{const id=c.dataset.id;
+  c.querySelector('.v').addEventListener('click',()=>{if(!opened.includes(id)){opened.push(id);store.set('psy-seen',JSON.stringify(opened))}draw()});
+  c.querySelector('.tick').addEventListener('click',()=>{const on=!done.includes(id);setDone(id,on);say(id,on)})});
+document.getElementById('undo').addEventListener('click',()=>{if(last)setDone(...last);toast.hidden=true});
+const route=()=>{const w=location.hash==='#watched';w?root.dataset.view='watched':delete root.dataset.view;draw();
+  if(w)scrollTo(0,0);else if(location.hash.length>1)document.getElementById(location.hash.slice(1))?.scrollIntoView()};
+addEventListener('hashchange',route);if(location.hash==='#watched')route();else draw();
+document.querySelectorAll('.new').forEach(e=>e.hidden=Date.now()-Date.parse(e.dataset.up+'T00:00:00+08:00')>30*864e5);
 const now=Date.now();
 document.querySelectorAll('.st[data-open]').forEach(s=>{if(now>=Date.parse(s.dataset.end)){s.textContent='呢期應該已截止，打電話問下一期';s.classList.add('off')}else if(now>=Date.parse(s.dataset.open))s.textContent=s.dataset.now});
 }</script>

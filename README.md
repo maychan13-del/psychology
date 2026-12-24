@@ -8,6 +8,14 @@ https://maychan13-del.github.io/psychology/
 
 更新：`node build.mjs && node check.mjs`
 
+## 影片欄位
+
+- `up`：YouTube 上載日期，例如 `2026-12-19`、`2026-12`、`2026`；約數就喺前面加 `~`。由 `candidates` 搬片去 `groups` 要連 `up` 一齊搬。新搵嘅片，盡量寫埋日子：上載少過30日會自動出「New」。
+- `added`：加入網站嘅日期。
+- 要拎走一條片，就將佢由 `groups` 搬去 `archive`，唔好直接刪。咁樣睇過嘅人仲搵得返。YouTube 已經冇咗嘅片，先至只留 id 喺 `dead`。
+
+「睇過」記錄存喺每個人自己部手機（localStorage `psy-done`），唔會上載。
+
 ## 內容規則
 
 - 影片：同心理學直接有關，淺白，廣東話為主。最少1萬次觀看，優先揀3萬次以上。

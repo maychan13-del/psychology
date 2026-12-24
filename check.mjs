@@ -15,6 +15,8 @@ for (const v of vids) {
   need(html.includes(`watch?v=${v.id}`), `video ${v.id} is not on the page: run build.mjs`);
   if (!v.base) need(v.views >= 10000, `video ${v.id} has under 10,000 views or none recorded`);
 }
+for (const v of [...vids, ...d.archive, ...d.candidates]) need(/^~?\d{4}(-\d\d(-\d\d)?)?$/.test(v.up || ''), `video ${v.id} needs "up", the YouTube upload date (~ in front if approximate)`);
+need(!d.archive.some(v => ids.includes(v.id)), 'a video is both listed and archived');
 for (const g of d.groups) need(g.v.length <= 10, `group ${g.h} has more than 10 videos`);
 for (const c of d.courses) {
   need(c.t && c.rows?.length && c.m?.length && c.b?.length, `course ${c.t} is incomplete`);
@@ -32,6 +34,8 @@ try { // compare with what is live now
   const old = JSON.parse(execSync('git show origin/main:content.json', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
   const was = new Set(old.groups.flatMap(g => g.v).map(v => v.id));
   need(ids.filter(i => !was.has(i)).length <= 3, 'more than 3 new videos in one update');
+  const kept = new Set([...d.archive.map(v => v.id), ...(d.dead || [])]);
+  for (const i of was) need(ids.includes(i) || kept.has(i), `video ${i} was removed: move it to "archive", or put its id in "dead" if YouTube no longer has it`);
   need([...was].filter(i => !ids.includes(i)).length <= 3, 'more than 3 videos removed in one update');
 } catch {}
 

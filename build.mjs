@@ -1,7 +1,7 @@
 // Builds index.html from content.json as static HTML, so links work even if scripts are off.
 // To update the site, edit content.json only, then: node build.mjs && node check.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
-const { updated, groups, courses } = JSON.parse(readFileSync(new URL('./content.json', import.meta.url), 'utf8'));
+const { updated, groups, courses, archive } = JSON.parse(readFileSync(new URL('./content.json', import.meta.url), 'utf8'));
 const zhDate = d => { const [y, m, k] = d.split('-').map(Number); return `${y}年${m}月${k}日`; };
 const wan = n => !n || n < 10000 ? '' : `${Math.floor(n / 10000).toLocaleString('en-US')}萬次睇過`;
 
@@ -10,10 +10,15 @@ const yt = id => `https://www.youtube.com/watch?v=${id}`;
 const map = q => `https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(q)}`;
 const play = `<svg class="pl" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M19 14.5v19l16-9.5z"/></svg>`;
 
-const card = ({ id, t, by, len, views }, big) => `
-<a class="v${big ? ' big' : ''}" data-id="${id}" href="${yt(id)}" target="_blank" rel="noopener">
+// "up" is the YouTube upload date: 2026-12-19, 2026-12 or 2026; a leading ~ means approximate.
+const upText = up => { const [y, m] = up.replace('~', '').split('-').map(Number); return `${up[0] === '~' ? '約' : ''}${y}年${m ? m + '月' : ''}上載`; };
+const newTag = up => /\d{4}-\d\d-\d\d$/.test(up) ? `<span class="new" data-up="${up.replace('~', '')}" hidden>New</span>` : '';
+
+const card = ({ id, t, by, len, views, up }, cls = '') => `
+<div class="vw ${cls}" data-id="${id}"><a class="v" href="${yt(id)}" target="_blank" rel="noopener">
 <span class="th"><img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()">${play}</span>
-<span class="tx"><b>${esc(t)}</b><span>${esc(by)}</span><span class="m">${[len, wan(views)].filter(Boolean).join('・')}</span><span class="seen" hidden>睇過</span></span></a>`;
+<span class="tx">${newTag(up)}<b>${esc(t)}</b><span>${esc(by)}</span><span>${[len, wan(views)].filter(Boolean).join('・')}</span><span>${upText(up)}</span></span></a>
+<button class="tick" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4"/><path d="M7 12.5l3.5 3.5L17.5 8.5"/></svg><span>睇過</span></button></div>`;
 
 const first = groups[0].v[0];
 // The newest batch (added after launch) is shown on top, then moves into its topic at the next update.
@@ -29,7 +34,12 @@ const videoHtml = groups.map(g => {
 <div class="vs">${list.map(v => card(v)).join('')}</div></section>` : '';
 }).join('');
 
+// Videos taken off the list stay here, so people can still find the ones they marked as watched.
+const archiveHtml = archive.length ? `
+<section class="grp" hidden><h3>以前嘅片</h3><div class="vs">${archive.map(v => card(v, 'arch')).join('')}</div></section>` : '';
+
 const icon = {
+  tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm6.4 14.6 8-8.4-1.8-1.7-6.2 6.5-3-3-1.8 1.8z"/></svg>',
   tel: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11.4 11.4 0 0 0 .57 3.6 1 1 0 0 1-.25 1z"/></svg>',
   map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>',
   web: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v2H7v10h10v-4h2v6H5zM13 4h7v7h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H13z"/></svg>',
@@ -101,24 +111,35 @@ h1{font-size:clamp(2.3rem,12vw,3.6rem);line-height:1.1}
 
 <style>
 .vs{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr))}
-.v{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:.8rem;align-items:center;padding:.6rem;border:2px solid var(--line);border-radius:16px;text-decoration:none;background:var(--w)}
+.vw{border:2px solid var(--line);border-radius:16px;background:var(--w);overflow:hidden;display:flex;flex-direction:column}
+.v{display:grid;grid-template-columns:minmax(0,36%) 1fr;gap:.8rem;align-items:center;padding:.6rem;text-decoration:none;flex:1}
+.tick{font:inherit;font-weight:700;font-size:1.1rem;color:var(--ink);background:var(--soft);border:0;border-top:2px solid var(--line);min-height:3.3rem;display:flex;align-items:center;justify-content:center;gap:.6rem;cursor:pointer;width:100%}.tick[hidden]{display:none}
+.tick svg{width:1.7rem;height:1.7rem;fill:var(--w);stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.tick path{fill:none;opacity:0}.done .tick path{opacity:1}.done .tick rect{fill:var(--y)}
+.op .tick{background:var(--y)}.tick:active{background:var(--ink);color:#fff}
+.new{justify-self:start;background:var(--red);color:#fff!important;font-weight:900;border-radius:6px;padding:.05rem .55rem}.new[hidden]{display:none}
+.vw.done,.wh,.arch:not(.done){display:none}
+[data-view=watched] .vw,[data-view=watched] .nw,[data-view=watched] .top,[data-view=watched] #tv,[data-view=watched] #courses,[data-view=watched] footer{display:none}[data-view=watched] .wh{display:grid;gap:.9rem;max-width:34rem}[data-view=watched] .vw.done{display:flex}
+.two{display:grid;gap:.7rem;margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))}.nw p+p{margin-top:.3rem}
+.toast{position:fixed;inset:auto 0 4.3rem;margin:auto;width:min(94vw,32rem);background:var(--ink);color:#fff;border:3px solid var(--y);border-radius:16px;padding:.7rem .7rem .7rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;z-index:6;font-weight:700}.toast[hidden]{display:none}
+.toast button{font:inherit;font-weight:900;background:var(--y);color:var(--ink);border:0;border-radius:10px;min-height:3rem;padding:0 1.2rem;cursor:pointer;flex:none}
 .v:active{background:var(--y)}
 .th{position:relative;display:block;aspect-ratio:16/11;background:var(--ink);border-radius:10px;overflow:hidden}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pl{position:absolute;inset:0;margin:auto;width:2.7rem;height:2.7rem}.pl circle{fill:var(--red);stroke:#fff;stroke-width:3}.pl path{fill:#fff}
-.tx{display:grid;gap:.15rem}.tx b{font-size:1.15rem;line-height:1.35}.tx span{font-size:.9rem;line-height:1.4}.tx .seen{justify-self:start;background:var(--ink);color:#fff;border-radius:6px;padding:.1rem .5rem;font-weight:700}
-.tx .seen[hidden]{display:none}
-.big{grid-template-columns:1fr;background:var(--y);border-color:var(--y);padding:.9rem;margin-top:1rem;max-width:34rem}.big .th{aspect-ratio:16/8}.big .pl{width:4.6rem;height:4.6rem}.big b{font-size:1.45rem}.big .tx span{font-size:1rem}
+.tx{display:grid;gap:.15rem}.tx b{font-size:1.15rem;line-height:1.35}.tx span{font-size:.9rem;line-height:1.4}.big{background:var(--y);border-color:var(--y);max-width:34rem}.big .v{grid-template-columns:1fr;padding:.9rem}.big .th{aspect-ratio:16/8}.big .pl{width:4.6rem;height:4.6rem}.big b{font-size:1.45rem}.big .tx span{font-size:1rem}.big .tick{background:var(--w)}.big.op .tick{background:var(--w)}
 .grp{margin-top:2.1rem}.grp h3{margin-bottom:.7rem;font-size:1.45rem}.note{margin:-.3rem 0 .7rem}
 .ch{display:grid;gap:.7rem;margin-top:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))}
 </style>
 <main>
 <section class="band" id="video"><div class="in">
-<h2>免費影片</h2><p>最近更新：${zhDate(updated)}</p><p>撳一下就會去 YouTube 播。由呢條開始睇：</p>
-${card(first, true)}
-<a class="btn" style="margin-top:1rem;max-width:34rem" href="#tv">想喺電視睇？撳呢度</a>
-${freshHtml}${videoHtml}
-<section class="grp"><h3>想繼續睇或者淨係聽</h3><div class="ch">
+<div class="nw"><h2>免費影片</h2><p>最近更新：${zhDate(updated)}</p><p>撳一下就會去 YouTube 播。睇完撳「睇過」，條片就會收起。</p>
+<div class="two"><a class="btn" href="#watched">${icon.tick}<span>睇過嘅片（<span data-n>0</span>條）</span></a><a class="btn" href="#tv">點樣喺電視睇</a></div></div>
+<div class="wh"><h2>睇過嘅片</h2><p id="none">暫時未有。睇完片，撳片下面嘅「睇過」，就會喺呢度搵返。</p><p id="some">想放返第一版，就撳片下面嘅「放返第一版」。</p>
+<a class="btn main" href="#video">返去第一版</a></div>
+<p id="alldone" class="nw" hidden>全部睇晒喇！新片會陸續加入。</p>
+<section class="grp"><h3>由呢條開始睇</h3>${card(first, 'big')}</section>
+${freshHtml}${videoHtml}${archiveHtml}
+<section class="grp nw"><h3>想繼續睇或者淨係聽</h3><div class="ch">
 ${btn('web', '「五分鐘心理學」全部影片', 'https://www.youtube.com/playlist?list=PLNSENJvwfwVLeDcEPmXmkbPdDbZYeOMbg')}
 ${btn('web', '樹洞香港 YouTube 頻道', 'https://www.youtube.com/@TreeholeHK')}
 ${btn('web', '「8分鐘一本書」頻道', 'https://www.youtube.com/@8minbook')}
@@ -154,12 +175,13 @@ dt{font-weight:700}dd strong{font-size:1.5rem;line-height:1.1;color:var(--red)}
 
 <style>
 footer{background:var(--y)}footer p+p{margin-top:.6rem}
-.bar{position:fixed;inset:auto 0 0;background:var(--ink);display:grid;grid-template-columns:repeat(3,1fr);z-index:5}
+.bar{position:fixed;inset:auto 0 0;background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);z-index:5}
 .bar a{display:grid;place-items:center;min-height:4rem;color:#fff;font-weight:700;font-size:min(1.05rem,4.9vw);text-decoration:none;border-left:1px solid #5b4569;text-align:center;line-height:1.25}
 .bar a:first-child{border:0}.bar a:active{background:var(--red)}
 </style>
 <footer class="band"><div class="in"><p><b>課程資料喺${zhDate(updated)}核對。</b>報名前打電話問多一次日期、價錢同名額。</p><p>影片同圖片屬於各頻道所有。睇過次數係大約數字。</p></div></footer>
-<nav class="bar" aria-label="快速選單"><a href="#video">影片</a><a href="#tv">睇電視</a><a href="#courses">課程</a></nav>
+<nav class="bar" aria-label="快速選單"><a href="#video">影片</a><a href="#tv">睇電視</a><a href="#courses">課程</a><a href="#watched"><span>睇過<br><span data-n>0</span>條</span></a></nav>
+<div class="toast" id="toast" role="status" hidden><span></span><button type="button" id="undo">還原</button></div>
 
 <script>{
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
@@ -167,9 +189,29 @@ const root=document.documentElement,size=document.getElementById('size');
 const setSize=on=>{on?root.dataset.size='2':delete root.dataset.size;size.textContent=on?'字體縮返細':'字體放大';size.setAttribute('aria-pressed',on)};
 setSize(store.get('psy-size')==='2');
 size.addEventListener('click',()=>{const on=root.dataset.size!=='2';setSize(on);store.set('psy-size',on?'2':'1')});
-let seen=[];try{seen=JSON.parse(store.get('psy-seen'))||[]}catch{}
-const mark=a=>a.querySelector('.seen').hidden=!seen.includes(a.dataset.id);
-document.querySelectorAll('.v').forEach(a=>{mark(a);a.addEventListener('click',()=>{if(!seen.includes(a.dataset.id)){seen.push(a.dataset.id);store.set('psy-seen',JSON.stringify(seen))}mark(a)})});
+const list=k=>{try{return JSON.parse(store.get(k))||[]}catch{return[]}};
+let opened=list('psy-seen'),done=list('psy-done'),last=null,timer;
+const cards=[...document.querySelectorAll('.vw')],toast=document.getElementById('toast');
+const draw=()=>{
+  const watched=root.dataset.view==='watched';
+  cards.forEach(c=>{const on=done.includes(c.dataset.id);c.classList.toggle('done',on);c.classList.toggle('op',!on&&opened.includes(c.dataset.id));
+    const b=c.querySelector('.tick');b.hidden=false;b.setAttribute('aria-pressed',on);b.lastElementChild.textContent=on?'放返第一版':'睇過'});
+  document.querySelectorAll('.grp').forEach(g=>{const own=[...g.querySelectorAll('.vw')];if(own.length)g.hidden=!own.some(c=>watched?c.classList.contains('done'):!c.matches('.done,.arch'))});
+  const n=cards.filter(c=>c.classList.contains('done')).length;
+  document.querySelectorAll('[data-n]').forEach(e=>e.textContent=n);
+  document.getElementById('none').hidden=n>0;document.getElementById('some').hidden=n===0;
+  document.getElementById('alldone').hidden=cards.some(c=>!c.matches('.done,.arch'));
+};
+const setDone=(id,on)=>{done=done.filter(x=>x!==id);if(on)done.push(id);store.set('psy-done',JSON.stringify(done));draw()};
+const say=(id,on)=>{last=[id,!on];toast.firstElementChild.textContent=on?'已收起，放入「睇過」':'已放返第一版';toast.hidden=false;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,8000)};
+cards.forEach(c=>{const id=c.dataset.id;
+  c.querySelector('.v').addEventListener('click',()=>{if(!opened.includes(id)){opened.push(id);store.set('psy-seen',JSON.stringify(opened))}draw()});
+  c.querySelector('.tick').addEventListener('click',()=>{const on=!done.includes(id);setDone(id,on);say(id,on)})});
+document.getElementById('undo').addEventListener('click',()=>{if(last)setDone(...last);toast.hidden=true});
+const route=()=>{const w=location.hash==='#watched';w?root.dataset.view='watched':delete root.dataset.view;draw();
+  if(w)scrollTo(0,0);else if(location.hash.length>1)document.getElementById(location.hash.slice(1))?.scrollIntoView()};
+addEventListener('hashchange',route);if(location.hash==='#watched')route();else draw();
+document.querySelectorAll('.new').forEach(e=>e.hidden=Date.now()-Date.parse(e.dataset.up+'T00:00:00+08:00')>30*864e5);
 const now=Date.now();
 document.querySelectorAll('.st[data-open]').forEach(s=>{if(now>=Date.parse(s.dataset.end)){s.textContent='呢期應該已截止，打電話問下一期';s.classList.add('off')}else if(now>=Date.parse(s.dataset.open))s.textContent=s.dataset.now});
 }</script>
